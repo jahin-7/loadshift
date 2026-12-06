@@ -10,6 +10,7 @@ import { apiLimiter } from './rateLimit.js';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', config.TRUST_PROXY);
   app.use(helmet());
   app.use(cors({ origin: config.FRONTEND_ORIGIN }));
   app.use(express.json());
