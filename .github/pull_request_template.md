@@ -9,7 +9,6 @@ Closes #
 ## How I tested it
 
 - [ ] `cd backend && npm test`
-- [ ] `cd frontend && npm test`
 - [ ] `cd frontend && npm run build`
 
 ## Checklist
