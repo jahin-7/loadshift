@@ -9,7 +9,7 @@ import { ApiError } from './errors.js';
 import { config } from '../config.js';
 import { formatTime, parseTime } from '../engine/time.js';
 import { authLimiter } from '../rateLimit.js';
-import type { User } from '@prisma/client';
+import type { User } from '../generated/prisma/client.js';
 
 const router = Router();
 const googleClient = config.GOOGLE_CLIENT_ID ? new OAuth2Client(config.GOOGLE_CLIENT_ID) : null;
