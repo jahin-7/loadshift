@@ -103,7 +103,7 @@ loaded, so three.js only gets downloaded when you actually open a plan.
 
 ## Running it locally
 
-You'll need Node.js 20+.
+You'll need Node.js 20.19+ (Prisma 7's minimum).
 
 ```bash
 git clone <this-repo-url>
@@ -114,7 +114,7 @@ cd backend
 npm install
 cp .env.example .env          # fill in JWT_SECRET (any long random string)
 npx prisma migrate dev        # creates prisma/dev.db (SQLite) and applies the schema
-npm run dev                   # http://localhost:4100
+npm run dev                   # generates the Prisma client, then http://localhost:4100
 
 # Frontend, separate terminal
 cd ../frontend
@@ -122,6 +122,11 @@ npm install
 cp .env.example .env          # VITE_API_BASE_URL already points at localhost:4100
 npm run dev                   # http://localhost:5173
 ```
+
+**Upgrading an older checkout?** Since the move to Prisma 7, a relative SQLite path
+resolves from `backend/`, not `backend/prisma/`. Change `DATABASE_URL` in your
+`backend/.env` to `"file:./prisma/dev.db"`, or Prisma will quietly start a new empty
+database at `backend/dev.db` and your existing data will look gone.
 
 Open `http://localhost:5173`, make an account, and build your first plan. There's no
 seed data, since it's your shop, so you fill it with your own jobs.
@@ -173,16 +178,18 @@ what changes for a real deployment.
 
 ### Backend: Render, Railway, Fly, or any Node host with Postgres
 
-1. Swap SQLite for Postgres. The schema barely changes:
+1. Swap SQLite for Postgres. Change the provider in `prisma/schema.prisma` (the URL
+   comes from `DATABASE_URL` through `prisma.config.ts`):
    ```prisma
    datasource db {
      provider = "postgresql"   // was "sqlite"
-     url      = env("DATABASE_URL")
    }
    ```
-   Nothing else needs to change. The schema was written to avoid anything
-   provider-specific (no native enums, Zod handles that validation instead), so it
-   works on both as-is.
+   Prisma 7 also needs the matching driver adapter: `npm install @prisma/adapter-pg`,
+   then in `src/db/prisma.ts` swap `PrismaBetterSqlite3` for
+   `new PrismaPg({ connectionString: process.env.DATABASE_URL })`. Nothing else needs to
+   change. The schema was written to avoid anything provider-specific (no native enums,
+   Zod handles that validation instead), so it works on both as-is.
 2. Set the real env vars on your host: `DATABASE_URL`, `JWT_SECRET`,
    `FRONTEND_ORIGIN` (has to match your deployed frontend exactly, since CORS is locked
    to one origin, not `*`), `GOOGLE_CLIENT_ID` if you're using it, and `TRUST_PROXY=1`.
@@ -190,7 +197,8 @@ what changes for a real deployment.
    limiters see every visitor as the proxy's IP and lock everyone out together.
 3. If you want job attachments to survive a redeploy, attach persistent storage for
    `backend/uploads/`, since most Node hosts wipe the filesystem on every deploy.
-4. Build: `npm ci && npx prisma migrate deploy && npm run build`.
+4. Build: `npm ci && npx prisma migrate deploy && npm run build` (the build step
+   generates the Prisma client).
 5. Start: `npm run start`.
 
 ### Frontend: Vercel, Netlify, Cloudflare Pages, wherever

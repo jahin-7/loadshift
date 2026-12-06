@@ -11,7 +11,7 @@ import { generatorCost } from '../engine/cost.js';
 import { formatTime, parseTime } from '../engine/time.js';
 import { UPLOAD_DIR, uploadAttachment } from '../upload.js';
 import type { ShopCapabilities } from '../engine/types.js';
-import type { Cut, Job, Plan } from '@prisma/client';
+import type { Cut, Job, Plan } from '../generated/prisma/client.js';
 
 const router = Router();
 router.use(requireAuth);
