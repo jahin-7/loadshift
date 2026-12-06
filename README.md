@@ -185,7 +185,9 @@ what changes for a real deployment.
    works on both as-is.
 2. Set the real env vars on your host: `DATABASE_URL`, `JWT_SECRET`,
    `FRONTEND_ORIGIN` (has to match your deployed frontend exactly, since CORS is locked
-   to one origin, not `*`), and `GOOGLE_CLIENT_ID` if you're using it.
+   to one origin, not `*`), `GOOGLE_CLIENT_ID` if you're using it, and `TRUST_PROXY=1`.
+   These hosts put a proxy in front of the app, and without that setting the rate
+   limiters see every visitor as the proxy's IP and lock everyone out together.
 3. If you want job attachments to survive a redeploy, attach persistent storage for
    `backend/uploads/`, since most Node hosts wipe the filesystem on every deploy.
 4. Build: `npm ci && npx prisma migrate deploy && npm run build`.
