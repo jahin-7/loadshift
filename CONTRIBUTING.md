@@ -36,8 +36,7 @@ Run these before opening a PR:
 
 ```bash
 cd backend && npm test
-cd frontend && npm test
-cd frontend && npm run build
+cd frontend && npm run build   # type-checks and builds the UI
 ```
 
 ## Project rules
